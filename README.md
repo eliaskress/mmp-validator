@@ -4,7 +4,7 @@ This alpha checks selected Swift source for startup, consent, purchase-event and
 
 ## Run the lab
 
-Use macOS with Node.js 22 or newer and the Swift command-line tools (`swiftc`). Download the versioned archive and checksum from the [GitHub prerelease](https://github.com/eliaskress/mmp-validator/releases/tag/v0.5.0-alpha.1). Run these commands from the download directory.
+Use macOS with Node.js 22 or newer and the Swift command-line tools (`swiftc`). The lab checks are qualified on Apple Swift 5.8.1 and 6.1.2. Download the versioned archive and checksum from the [GitHub prerelease](https://github.com/eliaskress/mmp-validator/releases/tag/v0.5.0-alpha.1). Run these commands from the download directory.
 
 ```sh
 shasum -a 256 -c SHA256SUMS

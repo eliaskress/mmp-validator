@@ -194,11 +194,11 @@ function branchClickGuard(node) {
   const operator = condition.at(-2);
   const expected = condition.at(-1);
   const cast = condition.slice(0, -2);
-  if (expression?.kind !== 'optional_evaluation_expr' || !cast.length ||
+  if (!cast.length ||
       !cast.every(part => part.kind === 'conditional_checked_cast_expr') ||
       !/ name=== function_ref=/.test(operator?.text ?? '') ||
       expected?.kind !== 'boolean_literal_expr' || !/ value=true /.test(expected.text)) return;
-  const subscript = expression.children[0];
+  const subscript = expression?.kind === 'optional_evaluation_expr' ? expression.children[0] : expression;
   const binding = subscript?.children[0];
   const key = subscript?.children[1]?.children[0]?.children[0];
   const payload = decl(binding?.children[0]);

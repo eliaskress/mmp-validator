@@ -22,11 +22,6 @@ jobs:
           package-manager-cache: false
       - run: swiftc --version
       - run: npm test
-      - name: Inspect Branch and OneLink fixture on test failure
-        if: failure()
-        run: |
-          node src/cli.mjs scan --root examples/deep-links --config examples/deep-links/policy.json --format json
-          swiftc -frontend -dump-parse examples/deep-links/Sources/Links.swift
       - run: bash mobile-test-app/scripts/check-core.sh
       - name: Install and run the release archive
         run: |
