@@ -22,6 +22,12 @@ jobs:
           package-manager-cache: false
       - run: swiftc --version
       - run: npm test
+      - name: Inspect bundled fixtures on test failure
+        if: failure()
+        run: |
+          for fixture in examples/Sources/Checkout.swift examples/Sources/App.swift mobile-test-app/Integration/Analytics.swift examples/deep-links-parity/Sources/Links.swift; do
+            swiftc -frontend -dump-parse "$fixture"
+          done
       - run: bash mobile-test-app/scripts/check-core.sh
       - name: Install and run the release archive
         run: |
