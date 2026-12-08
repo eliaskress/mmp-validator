@@ -1,0 +1,71 @@
+{
+  "platform": "ios",
+  "target": "deep-links-parity",
+  "sources": [
+    "Sources"
+  ],
+  "providers": {
+    "adjust": {
+      "version": "5.0.0",
+      "startup": [
+        "AdjustLinks.launch"
+      ],
+      "guards": [
+        "consentGranted"
+      ],
+      "deepLink": {
+        "entitlements": "Fixture.entitlements",
+        "domains": [
+          "adjust.example.test"
+        ],
+        "ingress": [
+          {
+            "kind": "universal",
+            "entry": "AdjustLinks.application(_:continue:restorationHandler:)",
+            "input": "activity"
+          },
+          {
+            "kind": "scheme",
+            "entry": "AdjustLinks.application(_:open:options:)",
+            "input": "url"
+          }
+        ],
+        "registration": "AdjustLinks.launch",
+        "callback": "AdjustLinks.adjustDeferredDeeplinkReceived",
+        "payload": "url",
+        "route": "DestinationRouter.openAdjust"
+      }
+    },
+    "singular": {
+      "version": "12.17.0",
+      "startup": [
+        "SingularLinks.launch"
+      ],
+      "guards": [
+        "consentGranted"
+      ],
+      "deepLink": {
+        "entitlements": "Fixture.entitlements",
+        "domains": [
+          "singular.example.test"
+        ],
+        "ingress": [
+          {
+            "kind": "universal",
+            "entry": "SingularLinks.application(_:continue:restorationHandler:)",
+            "input": "activity"
+          },
+          {
+            "kind": "scheme",
+            "entry": "SingularLinks.application(_:open:options:)",
+            "input": "url"
+          }
+        ],
+        "registration": "SingularLinks.launch",
+        "callback": "SingularLinks.resolved",
+        "payload": "params",
+        "route": "DestinationRouter.openSingular"
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "platform": "ios",
+  "target": "deep-links-fixture",
+  "sources": ["Sources"],
+  "providers": {
+    "branch": {
+      "version": "3.15.0",
+      "startup": ["BranchLinks.launch"],
+      "guards": ["consentGranted"],
+      "deepLink": {
+        "entitlements": "Fixture.entitlements",
+        "domains": ["branch.example.test"],
+        "ingress": [
+          { "kind": "launch", "entry": "BranchLinks.launch", "input": "launchOptions" },
+          { "kind": "universal", "entry": "BranchLinks.application(_:continue:restorationHandler:)", "input": "activity" },
+          { "kind": "scheme", "entry": "BranchLinks.application(_:open:options:)", "input": "url" }
+        ],
+        "registration": "BranchLinks.launch",
+        "callback": "BranchLinks.handle",
+        "payload": "payload",
+        "error": "error",
+        "route": "DestinationRouter.openBranch"
+      }
+    },
+    "appsflyer": {
+      "version": "7.0.0",
+      "startup": ["OneLinks.launch"],
+      "guards": ["consentGranted"],
+      "deepLink": {
+        "entitlements": "Fixture.entitlements",
+        "domains": ["onelink.example.test"],
+        "ingress": [
+          { "kind": "launch", "entry": "OneLinks.launch", "input": "launchOptions" },
+          { "kind": "universal", "entry": "OneLinks.application(_:continue:restorationHandler:)", "input": "activity" },
+          { "kind": "scheme", "entry": "OneLinks.application(_:open:options:)", "input": "url" }
+        ],
+        "registration": "OneLinks.launch",
+        "callback": "OneLinks.didResolveDeepLink",
+        "payload": "result",
+        "route": "DestinationRouter.openOneLink"
+      }
+    }
+  }
+}

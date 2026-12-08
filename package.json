@@ -1,0 +1,32 @@
+{
+  "name": "@bluejetty/mmp-validator",
+  "version": "0.5.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "bj-mmp": "src/cli.mjs"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "files": [
+    "src",
+    "examples",
+    "README.md",
+    "mobile-test-app/App",
+    "mobile-test-app/Doubles",
+    "mobile-test-app/Integration",
+    "mobile-test-app/Tests",
+    "mobile-test-app/MMPSDKLab.xcodeproj/project.pbxproj",
+    "mobile-test-app/MMPSDKLab.xcodeproj/xcshareddata",
+    "mobile-test-app/Package.swift",
+    "mobile-test-app/README.md",
+    "mobile-test-app/validator-policy.json",
+    "mobile-test-app/scripts/check-core.sh"
+  ],
+  "license": "MIT",
+  "description": "Local Swift source checks for iOS mobile measurement SDK wiring"
+}

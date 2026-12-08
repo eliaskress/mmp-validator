@@ -1,0 +1,65 @@
+name: Validate and package alpha
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: swiftc --version
+      - run: npm test
+      - run: bash mobile-test-app/scripts/check-core.sh
+      - name: Install and run the release archive
+        run: |
+          set -euo pipefail
+          archive="$(npm pack --ignore-scripts --silent --pack-destination "$RUNNER_TEMP")"
+          tools="$RUNNER_TEMP/mmp-tools"
+          npm install --offline --ignore-scripts --no-audit --no-fund --prefix "$tools" "$RUNNER_TEMP/$archive"
+          lab="$tools/node_modules/@bluejetty/mmp-validator/mobile-test-app"
+          "$tools/node_modules/.bin/bj-mmp" scan --root "$lab" --config "$lab/validator-policy.json" --check
+
+  prerelease:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: mmp-alpha-publish
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Publish the GitHub prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v$(node -p 'require("./package.json").version')"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-alpha\.[0-9]+$ ]]
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            exit 0
+          fi
+          archive="$(npm pack --ignore-scripts --silent --pack-destination "$RUNNER_TEMP")"
+          (cd "$RUNNER_TEMP" && sha256sum "$archive" > SHA256SUMS)
+          gh release create "$tag" "$RUNNER_TEMP/$archive" "$RUNNER_TEMP/SHA256SUMS" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "MMP SDK Validator $tag" \
+            --notes "First public alpha of the local iOS Swift source validator. Includes the bundled SDK lab and a SHA-256 checksum. See the README for the quickstart and feedback instructions."

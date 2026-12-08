@@ -1,0 +1,28 @@
+{
+  "target": "store-ios",
+  "platform": "ios",
+  "sources": ["Sources"],
+  "providers": {
+    "appsflyer": {
+      "version": "7.0.0",
+      "startup": ["App.launch"],
+      "guards": ["consentGranted"],
+      "purchase": {
+        "event": "af_purchase",
+        "success": ["Checkout.paymentConfirmed"],
+        "disallowed": ["Checkout.payTapped", "Checkout.paymentCanceled"],
+        "fields": { "af_revenue": "number" }
+      }
+    },
+    "adjust": {
+      "version": "5.0.0",
+      "startup": ["App.launchAdjust"],
+      "guards": ["consentGranted"],
+      "purchase": {
+        "event": "abc123",
+        "success": ["Checkout.paymentConfirmed"],
+        "disallowed": ["Checkout.payTapped", "Checkout.paymentCanceled"]
+      }
+    }
+  }
+}

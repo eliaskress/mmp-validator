@@ -1,0 +1,96 @@
+{
+  "platform": "ios",
+  "target": "mmp-sdk-lab",
+  "sources": [
+    "Integration/Analytics.swift",
+    "Integration/Checkout.swift"
+  ],
+  "providers": {
+    "appsflyer": {
+      "version": "7.0.0",
+      "startup": [
+        "Analytics.launch",
+        "Analytics.grantConsent"
+      ],
+      "guards": [
+        "consentGranted"
+      ],
+      "readinessGuard": "sdkReady",
+      "purchase": {
+        "event": "af_purchase",
+        "success": [
+          "Checkout.paymentConfirmed"
+        ],
+        "disallowed": [
+          "Checkout.payTapped",
+          "Checkout.paymentCanceled"
+        ],
+        "fields": {
+          "af_revenue": "number",
+          "af_currency": "string"
+        }
+      }
+    },
+    "adjust": {
+      "version": "5.0.0",
+      "startup": [
+        "Analytics.grantConsent"
+      ],
+      "guards": [
+        "consentGranted"
+      ],
+      "purchase": {
+        "event": "abc123",
+        "success": [
+          "Checkout.paymentConfirmed"
+        ],
+        "disallowed": [
+          "Checkout.payTapped",
+          "Checkout.paymentCanceled"
+        ]
+      }
+    },
+    "branch": {
+      "version": "3.15.0",
+      "startup": [
+        "Analytics.grantConsent"
+      ],
+      "guards": [
+        "consentGranted"
+      ],
+      "purchase": {
+        "event": "purchase",
+        "success": [
+          "Checkout.paymentConfirmed"
+        ],
+        "disallowed": [
+          "Checkout.payTapped",
+          "Checkout.paymentCanceled"
+        ]
+      }
+    },
+    "singular": {
+      "version": "12.17.0",
+      "startup": [
+        "Analytics.grantConsent"
+      ],
+      "guards": [
+        "consentGranted"
+      ],
+      "purchase": {
+        "event": "purchase",
+        "success": [
+          "Checkout.paymentConfirmed"
+        ],
+        "disallowed": [
+          "Checkout.payTapped",
+          "Checkout.paymentCanceled"
+        ],
+        "fields": {
+          "currency": "string",
+          "amount": "number"
+        }
+      }
+    }
+  }
+}
