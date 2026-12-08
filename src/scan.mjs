@@ -34,11 +34,38 @@ function parseTree(dump) {
     if (!match) continue;
     const indent = match[1].length;
     while (stack.at(-1).indent >= indent) stack.pop();
-    const node = { kind: match[2], text: line.trim(), children: [] };
+    const text = line.trim().replace(/^\(original_init=/, '(');
+    const kind = /^\(([a-z_]+)\b/.exec(text)[1];
+    const node = { kind, text: normalizeSyntax(kind, text), children: [] };
     stack.at(-1).node.children.push(node);
     stack.push({ indent, node });
   }
+  normalizeChildren(root);
   return root;
+}
+
+function normalizeSyntax(kind, text) {
+  // Swift 6 quotes identifier attributes and spells a few binding nodes differently.
+  if (kind === 'unresolved_decl_ref_expr' || kind === 'overloaded_decl_ref_expr') {
+    return text.replace(/ name="([\w!=]+)"/, ' name=$1');
+  }
+  if (kind === 'unresolved_member_expr') return text.replace(/ name="(\w+)"/, " name='$1'");
+  if (kind === 'unresolved_dot_expr') return text.replace(/ field="(\w+)"/, " field '$1'");
+  if (kind === 'argument') return text.replace(/ label="(\w+)"/, ' label=$1');
+  if (kind === 'argument_list') return text.replace(/ labels="([\w:]+)"/, ' labels=$1');
+  if (kind === 'pattern_named') return text.replace(/^\(pattern_named "(\w+)"/, "(pattern_named '$1'");
+  return text;
+}
+
+function normalizeChildren(node) {
+  // A parser dump can show an initializer twice. Keep the original expression.
+  node.children = node.children.flatMap(child => {
+    if (child.kind === 'processed_init') return [];
+    normalizeChildren(child);
+    if (child.kind === 'conditions' && child.text.startsWith('(conditions=array')) return child.children;
+    if (child.kind === 'pattern_binding' && /\bkind=let\b/.test(child.text)) child.kind = 'pattern_let';
+    return [child];
+  });
 }
 
 function* nodes(node) {
@@ -99,10 +126,12 @@ function collectFunctions(tree, file) {
         const name = /pattern_named '(\w+)'/.exec(typed?.children[0]?.text ?? '')?.[1];
         const declaredType = typed?.children[1];
         const component = declaredType?.children[0];
-        const memberType = / id='(\w+)'/.exec(component?.text ?? '')?.[1];
-        if (immutable.has(name) && declaredType?.kind === 'type_ident' && declaredType.children.length === 1 && memberType) {
-          members.set(name, memberType);
-        }
+        const memberType = declaredType?.kind === 'type_unqualified_ident'
+          ? / id="(\w+)"/.exec(declaredType.text)?.[1]
+          : declaredType?.kind === 'type_ident' && declaredType.children.length === 1
+            ? / id='(\w+)'/.exec(component?.text ?? '')?.[1]
+            : undefined;
+        if (immutable.has(name) && memberType) members.set(name, memberType);
       }
     }
     if (node.kind === 'func_decl') {
@@ -448,7 +477,9 @@ export function scan(checkout, config) {
       inspected.push(file);
       functions.push(...collectFunctions(tree, file));
       for (const node of nodes(tree)) {
-        if (node.kind === 'import_decl') imports.add(/ '([\w]+)'/.exec(node.text)?.[1]);
+        if (node.kind === 'import_decl') {
+          imports.add(/ module="(\w+)"/.exec(node.text)?.[1] ?? / '(\w+)'/.exec(node.text)?.[1]);
+        }
       }
     } catch (error) {
       if (error.code === 'ENOENT') throw Error('Install Swift command-line tools to scan Swift source.');
